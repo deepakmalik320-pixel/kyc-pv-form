@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KYC-cum-Physical Verification Form – Co-working Space</title>
+<title>KYC-cum-Physical Verification Form</title>
 <style>
 :root{--line:#222;--lab:#f0f0f0;--navy:#0b3d91;--green:#1a5d1a;--red:#a11}
 *{box-sizing:border-box}
@@ -47,6 +47,9 @@ table.docs td:first-child{font-weight:bold;background:var(--lab)}
 .fm{display:block;width:100%;font:12px Arial,sans-serif;margin-top:1px}.fm.bad{color:var(--red)}.fm.ok{color:var(--green)}
 input.bad,textarea.bad{background:#fdecec!important;border-bottom:2px solid var(--red)!important}input.ok{border-bottom:2px solid var(--green)!important}
 @media print{.fm{display:none}}
+#cw-box{margin-bottom:6px}#cw-box .l{background:#e7f1fb}
+body.no-cw .cw{display:none!important}
+body.cw-pending #main,body.cw-pending #checks,body.cw-pending .bar,body.cw-pending #locked{display:none!important}
 #chk-sum.r{background:#fff;color:var(--red);border:1px solid var(--red)}
 #locked{background:#e9f5e9;border:2px solid var(--green);border-radius:6px;padding:8px 12px;margin:12px 0;font:14px Arial,sans-serif}
 body.lock .att button,body.lock .pad-row,body.lock [data-clear],body.lock [data-photo],body.lock #b-save,body.lock #b-print,body.lock #b-new,body.lock #chk-sum,body.lock #checks,body.lock .help{display:none!important}
@@ -65,7 +68,7 @@ body.lock label.o{cursor:default}
 @media print{
  @page{size:A4;margin:10mm 12mm}
  body{max-width:none;padding:0;font-size:11.5px}
- .np,.bar,.help,.att button,.pad-row,#toast{display:none!important}
+ .np,.bar,.help,.att button,.pad-row,#toast,#locked,#cw-wait{display:none!important}
  h1{font-size:15px;margin:0}.sub{font-size:11px;margin:0 0 4px}h2{font-size:12px;margin:5px 0 2px}
  .grid{grid-template-columns:19% 31% 19% 31%}.grid .w{grid-column:span 3}.grid>div.e{display:flex}
  .grid>div{min-height:20px;padding:2px 5px}
@@ -84,12 +87,20 @@ body.lock label.o{cursor:default}
 </head>
 <body>
 
-<h1>KYC-cum-Physical Verification Form – Co-working Space</h1>
+<h1>KYC-cum-Physical Verification Form<span id="cw-title" class="cw"> – Co-working Space</span></h1>
 <p class="sub">(Rule 25 of the HGST/CGST Rules, 2017 – Form GST REG-30)</p>
 <div id="noloc" class="np" hidden style="background:#fdecec;border:2px solid var(--red);border-radius:6px;padding:8px 10px;margin:8px 0;font:14px Arial,sans-serif"><b>⚠ Opened from WhatsApp / files: the geo-tagged photo cannot be taken here.</b> Phones give the location only to forms opened from a web link (https://). Open the form from this link: <a href="https://deepakmalik320-pixel.github.io/kyc-pv-form/">https://deepakmalik320-pixel.github.io/kyc-pv-form/</a></div>
 <p class="help np">To be filled by the applicant (proprietor / partner / director, or the authorised representative). Fill all parts, attach the documents in Part D, sign with a finger on the screen (or a photo of the signature on paper), then press <b>Save filled form</b> at the end and share the saved file with the verifying officer. Works without internet; nothing is sent anywhere.</p>
 
-<h2>Part A – Firm and Aggregator</h2>
+<div class="grid" id="cw-box">
+ <div class="l">Is the premises in a co-working space?</div><div class="w" data-r="coworking" data-o="Yes|No"></div>
+ <div class="l cw">Aggregator (through whom the space was taken)</div><div class="w cw"><input type="text" name="aggregator" list="agg-list" placeholder="e.g. Awfis / WeWork / Smartworks / myHQ"></div>
+ <div class="l cw">Name and address of the co-working space</div><div class="w cw"><textarea name="cw_space" rows="1" placeholder="e.g. Awfis Unitech Cyber Park, Tower B, Sector 39, Gurugram"></textarea></div>
+</div>
+<datalist id="agg-list"><option>Awfis</option><option>WeWork</option><option>Smartworks</option><option>Innov8</option><option>91springboard</option><option>Regus / IWG</option><option>myHQ</option><option>Instaspace</option><option>Cowrks</option><option>Spaces</option><option>IndiQube</option><option>Table Space</option><option>Direct from building owner</option></datalist>
+<p id="cw-wait" class="np" style="font:14px Arial,sans-serif;color:#0b3d91;margin:8px 0"></p>
+<div id="main">
+<h2>Part A – Firm<span class="cw"> and Aggregator</span></h2>
 <div class="grid">
  <div class="l">Ward No.</div><div><input type="text" name="ward" placeholder="e.g. Ward 07"></div>
  <div class="l">GSTIN / ARN</div><div><input type="text" name="gstin" maxlength="15" autocapitalize="characters" spellcheck="false" placeholder="06XXXXX0000X1Z0"></div>
@@ -97,7 +108,6 @@ body.lock label.o{cursor:default}
  <div class="l">Trade name</div><div><input type="text" name="trade_name"></div>
  <div class="l">Constitution</div><div data-r="constitution" data-o="Proprietorship|Partnership|LLP|Company"></div>
  <div class="l">Date and time of visit</div><div><span class="dt"><input type="date" name="visit_date"><input type="time" name="visit_time"></span></div>
- <div class="l">Aggregator / co-working operator</div><div class="w"><textarea name="aggregator" rows="1" placeholder="e.g. Awfis, Tower B, Unitech Cyber Park, Sector 39"></textarea></div>
 </div>
 
 <h2>Part B – REG-30 Questionnaire</h2>
@@ -110,6 +120,10 @@ body.lock label.o{cursor:default}
  <div class="l">Name board displayed</div><div data-r="name_board" data-o="Yes|No"></div>
  <div class="l">Nature of activity observed</div><div><textarea name="activity" rows="1"></textarea></div>
  <div class="l">Books of account at premises</div><div data-r="books" data-o="Yes|No"></div>
+ <div class="l">Floor no.</div><div><input type="text" name="floor" placeholder="e.g. Ground / 3rd"></div>
+ <div class="l">Covered (closed) area (sq m)</div><div><input type="text" name="area_covered" inputmode="decimal" maxlength="8" placeholder="sq m"></div>
+ <div class="l">Open area (sq m)</div><div><input type="text" name="area_open" inputmode="decimal" maxlength="8" placeholder="sq m (0 if none)"></div>
+ <div class="l">Total area (sq m)</div><div><input type="text" name="area_total" readonly tabindex="-1" placeholder="worked out"></div>
  <div class="l">Employees present (no.)</div><div><input type="text" name="employees" inputmode="numeric" maxlength="4"></div>
  <div class="l">Stock of goods, if any</div><div><input type="text" name="stock"></div>
 </div>
@@ -118,7 +132,7 @@ body.lock label.o{cursor:default}
 <div class="grid">
  <div class="l">Present as</div><div class="w" data-r="present_as" data-o="Proprietor|Partner|Director|Authorised Representative|None present"></div>
  <div class="l">Name</div><div><input type="text" name="name"></div>
- <div class="l">Father's / Husband's name</div><div><input type="text" name="father"></div>
+ <div class="l">Father's name</div><div><input type="text" name="father"></div>
  <div class="l">Mobile</div><div><input type="tel" name="mobile" maxlength="10" inputmode="numeric" placeholder="10 digits"></div>
  <div class="l">E-mail</div><div><input type="email" name="email" spellcheck="false"></div>
  <div class="l">PAN</div><div><input type="text" name="pan" maxlength="10" autocapitalize="characters" spellcheck="false" placeholder="ABCDE1234F"></div>
@@ -147,6 +161,7 @@ body.lock label.o{cursor:default}
   Name / Capacity: <input type="text" name="sign_person"></div>
 </div>
 
+</div>
 <div id="checks" class="np" hidden></div>
 <div id="locked" hidden></div>
 <div class="bar">
@@ -262,6 +277,18 @@ async function geoShot(file){
   paintDocs();changed();toast(fix?'Geo-tagged photo attached (±'+Math.round(fix.coords.accuracy)+' m)'+(place?'':'. Address not added: no internet; Lat/Long are on the photo.'):'Photo attached without location.',6000)}
  catch(e){toast(e.message,6000)}finally{URL.revokeObjectURL(url)}}
 
+/* ---------- co-working: Yes / No at the top ---------- */
+function cwApply(){const cw=val('coworking');const agg=val('aggregator'),name=val('cw_space');
+ document.body.classList.toggle('no-cw',cw!=='Yes');
+ const pending=!cw||(cw==='Yes'&&(agg.length<2||name.length<3));document.body.classList.toggle('cw-pending',pending&&!LOCKED);
+ $('#cw-wait').textContent=!cw?'Choose Yes or No above to open the form.':cw==='Yes'&&agg.length<2?'Write the aggregator (through whom the space was taken) to open the form.':cw==='Yes'&&name.length<3?'Write the name and address of the co-working space to open the form.':'';
+ if(cw==='No'){['aggregator','cw_space'].forEach(n=>{const a=$(`[name="${n}"]`);if(a.value)a.value=''})}
+ document.title='KYC-cum-Physical Verification Form'+(cw==='Yes'?' – Co-working Space':'');
+ if(!pending||LOCKED)requestAnimationFrame(()=>$$('canvas.pad').forEach(c=>c._size()))}
+document.addEventListener('input',e=>{if(e.target.name==='aggregator'||e.target.name==='cw_space')cwApply()});
+document.addEventListener('change',e=>{if(e.target.name==='coworking')cwApply()});
+document.addEventListener('click',e=>{if(e.target.name==='coworking')setTimeout(cwApply,0)});
+
 /* ---------- live checks while typing ---------- */
 const MASK={
  mobile:v=>v.replace(/\D/g,'').replace(/^(91|0)(?=\d{10})/,'').slice(0,10),
@@ -269,6 +296,8 @@ const MASK={
  aadhaar:v=>v.replace(/\D/g,'').slice(0,12).replace(/(\d{4})(?=\d)/g,'$1 '),
  gstin:v=>v.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,15),
  employees:v=>v.replace(/\D/g,'').slice(0,4),
+ area_covered:v=>v.replace(/[^\d.]/g,'').replace(/(\..*)\./g,'$1').slice(0,8),
+ area_open:v=>v.replace(/[^\d.]/g,'').replace(/(\..*)\./g,'$1').slice(0,8),
  name:v=>v.replace(/[^A-Za-z .']/g,''),
  father:v=>v.replace(/[^A-Za-z .'\/]/g,''),
  email:v=>v.replace(/\s/g,'')};
@@ -288,7 +317,8 @@ function showCheck(el){const n=el.name;let m=el.parentNode.querySelector('.fm[da
  el.classList.toggle('bad',!!r&&!r[0]);el.classList.toggle('ok',!!r&&!!r[0]);
  if(!r){if(m)m.remove();return}if(!m){m=document.createElement('span');m.className='fm';m.dataset.for=n;el.after(m)}m.className='fm '+(r[0]?'ok':'bad');m.textContent=r[1]}
 document.addEventListener('input',e=>{const el=e.target;if(!el.name||LOCKED)return;const f=MASK[el.name];if(f){const before=el.value,after=f(before);if(after!==before){const pos=el.selectionStart-(before.length-after.length);el.value=after;try{el.setSelectionRange(Math.max(0,pos),Math.max(0,pos))}catch(x){}}}
- if(['mobile','pan','aadhaar','gstin','email','res_address'].includes(el.name))showCheck(el);if(el.name==='name'){const p=$('[name="pan"]');if(p.value)showCheck(p)}},true);
+ if(['mobile','pan','aadhaar','gstin','email','res_address'].includes(el.name))showCheck(el);if(el.name==='area_covered'||el.name==='area_open')areaTotal();if(el.name==='name'){const p=$('[name="pan"]');if(p.value)showCheck(p)}},true);
+function areaTotal(){const c=parseFloat(val('area_covered'))||0,o=parseFloat(val('area_open'))||0;const t=$('[name="area_total"]');t.value=(val('area_covered')||val('area_open'))?String(Math.round((c+o)*100)/100):''}
 function checkAllFields(){['mobile','pan','aadhaar','gstin','email','res_address'].forEach(n=>{const el=$(`[name="${n}"]`);if(el&&el.value)showCheck(el)})}
 
 /* signature pads */
@@ -320,7 +350,7 @@ function names(){return [...new Set($$('input[name],textarea[name]').map(e=>e.na
 function visitText(){const d=val('visit_date'),t=val('visit_time');let s='';if(d){const [y,m,dd]=d.split('-');s=dd+'-'+m+'-'+y}
  if(t){let [h,mi]=t.split(':').map(Number);const ap=h>=12?'PM':'AM';h=h%12||12;s+=(s?' ':'')+h+':'+String(mi).padStart(2,'0')+' '+ap}return s}
 function collect(){const v={};names().forEach(n=>v[n]=val(n));v.gstin=v.gstin.toUpperCase().replace(/\s+/g,'');v.pan=v.pan.toUpperCase().replace(/\s+/g,'');v.visit_dt=visitText();const ar=v.present_as==='Authorised Representative';for(const d of ['geo','bill','aadhaar','pan']){const x=v['doc_'+d];delete v['doc_'+d];v['doc_'+d+'_p']=ar?'':x;v['doc_'+d+'_ar']=ar?x:''}return v}
-function fill(data){setTimeout(()=>{if(!LOCKED)checkAllFields()},0);const v=Object.assign({},data.vals||{});for(const d of ['geo','bill','aadhaar','pan'])if(v['doc_'+d]===undefined)v['doc_'+d]=v['doc_'+d+'_p']||v['doc_'+d+'_ar']||'';names().forEach(n=>{const els=$$(`[name="${n}"]`);if(els[0].type==='radio')els.forEach(x=>x.checked=x.value===v[n]);else els[0].value=v[n]||''});
+function fill(data){setTimeout(cwApply,0);setTimeout(()=>{if(!LOCKED)checkAllFields()},0);const v=Object.assign({},data.vals||{});for(const d of ['geo','bill','aadhaar','pan'])if(v['doc_'+d]===undefined)v['doc_'+d]=v['doc_'+d+'_p']||v['doc_'+d+'_ar']||'';names().forEach(n=>{const els=$$(`[name="${n}"]`);if(els[0].type==='radio')els.forEach(x=>x.checked=x.value===v[n]);else els[0].value=v[n]||''});
  DOCS=(data.docs||[]).filter(d=>d.slot&&d.data&&!/^sig_/.test(d.slot));
  (data.docs||[]).filter(d=>/^sig_/.test(d.slot)).forEach(d=>{SIG[d.slot]=d.data});
  paintDocs();$$('canvas.pad').forEach(c=>c._size());growAll();docsWho()}
@@ -359,7 +389,9 @@ function kycAudit(v,o){
  if(!v.legal_name)B('Legal name is empty.');
  if(!con)W('Constitution is not ticked.');
  if(!v.visit_dt)E('Date and time of visit is empty.');else{const d=kaVisit(v.visit_dt);if(d){if(d-now>15*60000)E('Date / time of visit is in the future.');else if(now-d>45*86400000)W('Visit date is more than 45 days old.')}}
- if(!v.aggregator)W('Aggregator / co-working operator is empty.');
+ if(!v.coworking&&o.docs)B('Select whether the premises is in a co-working space (Yes / No).');
+ if(v.coworking==='Yes'&&!v.aggregator)B('Aggregator (through whom the co-working space was taken) is empty.');
+ if(v.coworking==='Yes'&&!v.cw_space)B('Name and address of the co-working space is empty.');
  /* Part B */
  for(const [k,l] of Object.entries(KA_RADIOS)){if(k==='constitution'||(!o.officer&&(k==='premises_status'||k==='recommendation')))continue;if(!v[k]&&!(k==='photo_taken'&&!person))W('"'+l+'" is not ticked.')}
  if(v.premises_exist==='No'&&v.activity_on==='Yes')E('Premises not existing, but business activity is ticked as carried on.');
@@ -367,14 +399,19 @@ function kycAudit(v,o){
  if(o.officer&&v.premises_exist==='Yes'&&v.premises_status==='Non-existent')E('Premises existing, but Premises status says "Non-existent".');
  if(o.officer&&v.activity_on==='No'&&v.premises_status==='Existing and functional')W('No business activity found, but Premises status says "functional".');
  if(v.activity_on==='Yes'&&!v.activity)W('Nature of activity observed is empty.');
+ if(!v.floor)W('Floor no. is empty.');
+ const ac=parseFloat(v.area_covered),ao=parseFloat(v.area_open);
+ if(!v.area_covered)E('Covered (closed) area in sq m is empty.');else if(!(ac>0))E('Covered area should be a number more than 0 (sq m).');
+ else{if(ac>100000)W('Covered area '+ac+' sq m looks too large: is it in sq ft? (1 sq m = 10.76 sq ft)');if(v.coworking==='Yes'&&ac>500)W('Covered area '+ac+' sq m is large for a seat / cabin in a co-working space: check the unit.');if(ac<1)W('Covered area under 1 sq m looks wrong.')}
+ if(v.area_open&&isNaN(ao))E('Open area should be a number (sq m).');
  if(v.employees&&!/^\d{1,4}$/.test(String(v.employees).trim()))W('Employees present should be a number.');
- if(v.possession==='Rented'&&!docs.other)W('Possession is rented: attach the co-working agreement / allotment letter under "Other papers".');
+ if(v.possession==='Rented'&&o.docs&&!docs.other)W('Possession is rented: attach the '+(v.coworking==='Yes'?'co-working agreement / allotment letter':'rent agreement')+' under "Other papers".');
  /* Part C */
  if(!pres)B('"Present as" is not ticked.');
  if(person||!pres){
   if(pres&&con&&KA_ROLE[con]&&!ar&&!KA_ROLE[con].includes(pres))E('Constitution is '+con+' but the person present is ticked as '+pres+'.');
   if(!v.name)B('Name of the person present is empty.');else if(/[^A-Za-z .']/.test(v.name))E('Name should have letters only.');
-  if(!v.father)W("Father's / husband's name is empty.");
+  if(!v.father)E("Father's name is empty.");
   if(!mob)B('Mobile no. is empty.');else if(!/^[6-9]\d{9}$/.test(mob))B('Mobile "'+v.mobile+'" is not a valid 10-digit Indian mobile number.');else if(/^(\d)\1{9}$/.test(mob)||/^(0123456789|1234567890|9876543210)$/.test(mob))W('Mobile number looks like a dummy number.');
   if(v.email&&!/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(v.email))B('E-mail "'+v.email+'" is not a valid address.');
   if(!pan)B('PAN of the person present is empty.');else if(!/^[A-Z]{5}\d{4}[A-Z]$/.test(pan))B('PAN "'+pan+'" is not in the PAN format (AAAAA9999A).');
@@ -473,11 +510,11 @@ function changed(){if(LOCKED)return;saved=false;paintState();liveChecks();clearT
 document.addEventListener('input',e=>{if(e.target.name)changed()});document.addEventListener('change',e=>{if(e.target.name)changed()});
 window.addEventListener('beforeunload',e=>{if(!saved){e.preventDefault();e.returnValue=''}});
 $('#b-new').onclick=async()=>{if(!confirm('Clear everything and start a new blank form?'))return;names().forEach(n=>$$(`[name="${n}"]`).forEach(x=>{if(x.type==='radio')x.checked=false;else x.value=''}));DOCS=[];for(const k in SIG)delete SIG[k];
- $$('canvas.pad').forEach(c=>c.getContext('2d').clearRect(0,0,c.width,c.height));paintDocs();now();docsWho();await idb.del('draft').catch(()=>{});saved=true;paintState()};
+ $$('canvas.pad').forEach(c=>c.getContext('2d').clearRect(0,0,c.width,c.height));paintDocs();now();docsWho();cwApply();await idb.del('draft').catch(()=>{});saved=true;paintState()};
 function now(){const d=new Date();const p=x=>String(x).padStart(2,'0');$('[name="visit_date"]').value=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());$('[name="visit_time"]').value=p(d.getHours())+':'+p(d.getMinutes())}
 
 /* start */
-(async()=>{if(!RAW&&location.protocol!=='https:'&&!/^(localhost|127\.0\.0\.1)$/.test(location.hostname))$('#noloc').hidden=false;paintDocs();setTimeout(()=>paintChecks(false),0);
+(async()=>{cwApply();if(!RAW&&location.protocol!=='https:'&&!/^(localhost|127\.0\.0\.1)$/.test(location.hostname))$('#noloc').hidden=false;paintDocs();setTimeout(()=>paintChecks(false),0);
  if(RAW){try{const d=JSON.parse(RAW);fill(d);LOCKED=d;lock(false)}catch(e){alert('The data in this file could not be read: '+e.message)}return}
  now();
  try{const dr=await idb.get('draft');if(dr){const d=JSON.parse(dr);const v=d.vals||{};if((v.legal_name||v.gstin||v.name||(d.docs||[]).length)&&confirm('A form you did not save was found in this browser'+(v.legal_name||v.gstin?' ('+(v.legal_name||v.gstin)+')':'')+'.\n\nOK = continue it\nCancel = start a blank form')){fill(d);saved=false;paintState()}else await idb.del('draft')}}catch(e){}
