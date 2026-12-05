@@ -51,6 +51,9 @@ input.bad,textarea.bad{background:#fdecec!important;border-bottom:2px solid var(
 body.no-cw .cw{display:none!important}
 body.cw-pending #main,body.cw-pending #checks,body.cw-pending .bar,body.cw-pending #locked{display:none!important}
 [hidden]{display:none!important}
+#autosave{position:fixed;top:8px;right:8px;z-index:8;background:#e9f5e9;color:var(--green);border:1px solid var(--green);border-radius:14px;padding:3px 10px;font:12px Arial,sans-serif;box-shadow:0 1px 3px rgba(0,0,0,.15)}#autosave.bad{background:#fdecec;color:var(--red);border-color:var(--red)}
+#restored{background:#eef4fd;border:1px solid #9bb7e6;border-radius:6px;padding:8px 10px;margin:8px 0;font:14px Arial,sans-serif}
+@media print{#autosave{display:none!important}}
 .req::after,.req-ar::after{content:" *";color:var(--red);font-weight:bold}.req-ar::after{content:" * (if AR)";font-size:12px}
 .reqnote{font:13px Arial,sans-serif;color:#444;margin:4px 0 0}.reqnote b{color:var(--red)}
 @media print{.req::after,.req-ar::after{content:""}}
@@ -93,8 +96,10 @@ body.lock label.o{cursor:default}
 
 <h1>KYC-cum-Physical Verification Form<span id="cw-title" class="cw"> – Co-working Space</span></h1>
 <p class="sub">(Rule 25 of the HGST/CGST Rules, 2017 – Form GST REG-30)</p>
+<div id="autosave" hidden></div>
+<div id="restored" class="np" hidden><span></span> <button class="btn r s" id="b-fresh">Start a new blank form instead</button></div>
 <div id="noloc" class="np" hidden style="background:#fdecec;border:2px solid var(--red);border-radius:6px;padding:8px 10px;margin:8px 0;font:14px Arial,sans-serif"><b>⚠ Opened from WhatsApp / files: the geo-tagged photo cannot be taken here.</b> Phones give the location only to forms opened from a web link (https://). Open the form from this link: <a href="https://deepakmalik320-pixel.github.io/kyc-pv-form/">https://deepakmalik320-pixel.github.io/kyc-pv-form/</a></div>
-<p class="help np">To be filled by the applicant (proprietor / partner / director, or the authorised representative). Fill all parts, attach the documents in Part D, sign with a finger on the screen (or a photo of the signature on paper), then press <b>Save filled form</b> at the end and share the saved file with the verifying officer. Works without internet; nothing is sent anywhere.</p>
+<p class="help np">To be filled by the applicant (proprietor / partner / director, or the authorised representative). Fill all parts, attach the documents in Part D, sign with a finger on the screen (or a photo of the signature on paper), then press <b>Save filled form</b> at the end and share the saved file with the verifying officer. Your entries are <b>auto-saved on this phone</b> as you type, so nothing is lost if the page closes. Works without internet; nothing is sent anywhere.</p>
 
 <div class="grid" id="cw-box">
  <div class="l req">Is the premises in a co-working space?</div><div class="w" data-r="coworking" data-o="Yes|No"></div>
@@ -500,7 +505,7 @@ document.addEventListener('change',e=>{if(e.target.name==='present_as')docsWho()
 function grow(t){t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px'}
 function growAll(){$$('textarea').forEach(grow)}
 document.addEventListener('input',e=>{if(e.target.tagName==='TEXTAREA')grow(e.target)});window.addEventListener('beforeprint',growAll);window.addEventListener('afterprint',growAll);
-$('#b-save').onclick=save;$('#chk-sum').onclick=()=>{paintChecks(true);$('#checks').scrollIntoView({behavior:'smooth'})};$('#b-print').onclick=()=>window.print();
+$('#b-save').onclick=save;$('#b-fresh').onclick=()=>$('#b-new').click();$('#chk-sum').onclick=()=>{paintChecks(true);$('#checks').scrollIntoView({behavior:'smooth'})};$('#b-print').onclick=()=>window.print();
 let canShareFiles=false;if(navigator.canShare){try{canShareFiles=navigator.canShare({files:[new File(['x'],'a.html',{type:'text/html'})]})}catch(e){}}
 $('#b-share').onclick=share;$('#b-dl').onclick=()=>{if(!LOCKED)return;const {name,blob}=buildFile();dl(name,blob)};
 
@@ -509,19 +514,31 @@ const idb=(()=>{let p;const db=()=>p||(p=new Promise((res,rej)=>{const r=indexed
  const op=async(m,fn)=>{const d=await db();return new Promise((res,rej)=>{const t=d.transaction('kv',m);const q=fn(t.objectStore('kv'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})};
  return{get:k=>op('readonly',s=>s.get(k)),set:(k,v)=>op('readwrite',s=>s.put(v,k)),del:k=>op('readwrite',s=>s.delete(k))}})();
 let saved=true,tmr=null;
-function paintState(){$('#state').textContent=saved?'':'Not saved as a file yet'}
-function changed(){if(LOCKED)return;saved=false;paintState();liveChecks();clearTimeout(tmr);tmr=setTimeout(()=>{try{idb.set('draft',JSON.stringify(data())).catch(()=>{})}catch(e){}},600)}
+let lastAuto=null,autoFail=false;
+function hhmm(d){const p=x=>String(x).padStart(2,'0');let h=d.getHours();const ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+p(d.getMinutes())+' '+ap}
+function paintState(){if(LOCKED){$('#autosave').hidden=true;return}
+ $('#state').textContent=saved?'':(autoFail?'⚠ Could not auto-save on this phone: press Save filled form when done':lastAuto?'Auto-saved on this phone at '+hhmm(lastAuto)+' — not yet saved as a file':'Not saved as a file yet');
+ const b=$('#autosave');if(lastAuto&&!saved){b.hidden=false;b.className=autoFail?'bad':'';b.textContent=autoFail?'⚠ Auto-save failed':'✓ Auto-saved '+hhmm(lastAuto)}else b.hidden=true}
+function hasContent(d){const v=d.vals||{};return Object.entries(v).some(([k,x])=>x&&!/^visit_(date|time|dt)$/.test(k)&&k!=='area_total')||(d.docs||[]).length>0}
+async function saveDraft(){if(LOCKED)return;clearTimeout(tmr);tmr=null;try{const d=data();if(!hasContent(d))return;await idb.set('draft',JSON.stringify(d));lastAuto=new Date();autoFail=false}catch(e){autoFail=true}paintState()}
+function changed(){if(LOCKED)return;saved=false;paintState();liveChecks();clearTimeout(tmr);tmr=setTimeout(saveDraft,500)}
+/* save at once when the phone switches away (camera, WhatsApp, home screen) or the page closes */
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&!saved)saveDraft()});
+window.addEventListener('pagehide',()=>{if(!saved)saveDraft()});
+document.addEventListener('click',e=>{if(!saved&&e.target.closest('[data-cam],[data-geo],[data-add],[data-photo]'))saveDraft()},true);
+setInterval(()=>{if(!saved&&tmr===null&&!LOCKED)saveDraft()},20000);
 document.addEventListener('input',e=>{if(e.target.name)changed()});document.addEventListener('change',e=>{if(e.target.name)changed()});
-window.addEventListener('beforeunload',e=>{if(!saved){e.preventDefault();e.returnValue=''}});
+window.addEventListener('beforeunload',e=>{if(!saved&&(autoFail||tmr!==null)){e.preventDefault();e.returnValue=''}});
 $('#b-new').onclick=async()=>{if(!confirm('Clear everything and start a new blank form?'))return;names().forEach(n=>$$(`[name="${n}"]`).forEach(x=>{if(x.type==='radio')x.checked=false;else x.value=''}));DOCS=[];for(const k in SIG)delete SIG[k];
- $$('canvas.pad').forEach(c=>c.getContext('2d').clearRect(0,0,c.width,c.height));paintDocs();now();docsWho();cwApply();await idb.del('draft').catch(()=>{});saved=true;paintState()};
+ $$('canvas.pad').forEach(c=>c.getContext('2d').clearRect(0,0,c.width,c.height));paintDocs();now();docsWho();cwApply();await idb.del('draft').catch(()=>{});lastAuto=null;$('#restored').hidden=true;saved=true;paintState()};
 function now(){const d=new Date();const p=x=>String(x).padStart(2,'0');$('[name="visit_date"]').value=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());$('[name="visit_time"]').value=p(d.getHours())+':'+p(d.getMinutes())}
 
 /* start */
 (async()=>{cwApply();if(!RAW&&location.protocol!=='https:'&&!/^(localhost|127\.0\.0\.1)$/.test(location.hostname))$('#noloc').hidden=false;paintDocs();setTimeout(()=>paintChecks(false),0);
  if(RAW){try{const d=JSON.parse(RAW);fill(d);LOCKED=d;lock(false)}catch(e){alert('The data in this file could not be read: '+e.message)}return}
  now();
- try{const dr=await idb.get('draft');if(dr){const d=JSON.parse(dr);const v=d.vals||{};if((v.legal_name||v.gstin||v.name||(d.docs||[]).length)&&confirm('A form you did not save was found in this browser'+(v.legal_name||v.gstin?' ('+(v.legal_name||v.gstin)+')':'')+'.\n\nOK = continue it\nCancel = start a blank form')){fill(d);saved=false;paintState()}else await idb.del('draft')}}catch(e){}
+ try{const dr=await idb.get('draft');if(dr){const d=JSON.parse(dr);if(hasContent(d)){fill(d);saved=false;lastAuto=d.saved?new Date(d.saved):new Date();paintState();
+   const v=d.vals||{};const r=$('#restored');r.hidden=false;r.querySelector('span').textContent='Your form was restored as you left it'+(v.legal_name||v.gstin?' ('+(v.legal_name||v.gstin)+')':'')+', last auto-saved '+lastAuto.toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'numeric',minute:'2-digit'})+'.'}else await idb.del('draft')}}catch(e){}
 })();
 </script>
 </body></html>
