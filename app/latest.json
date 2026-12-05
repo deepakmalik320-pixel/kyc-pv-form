@@ -1,8 +1,8 @@
 {
- "register": "1.1.2",
+ "register": "1.1.3",
  "registerUrl": "https://deepakmalik320-pixel.github.io/kyc-pv-form/app/PV_Register.html",
- "sha256": "4eb24d4e27ba807705aa9297db82b5b55c0ab074a81e455a69d4420dc39be0ee",
+ "sha256": "39cf1c48ded24481d15950fa98fdbb368025a98ec719ce2622cf3c60db0df17d",
  "app": "1.1.0",
  "setupUrl": "",
- "notes": "- KYC form auto-saves on the phone and restores itself if closed\n- Mandatory fields marked with *; Other papers optional"
+ "notes": "- KYC form: Person Present now comes before the place-of-business part\n- Nature of possession and floor no. required\n- PAN and Aadhaar numbers required only for an Authorised Representative\n- Form auto-saves on the phone"
 }

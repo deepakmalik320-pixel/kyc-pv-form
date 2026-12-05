@@ -54,9 +54,10 @@ body.cw-pending #main,body.cw-pending #checks,body.cw-pending .bar,body.cw-pendi
 #autosave{position:fixed;top:8px;right:8px;z-index:8;background:#e9f5e9;color:var(--green);border:1px solid var(--green);border-radius:14px;padding:3px 10px;font:12px Arial,sans-serif;box-shadow:0 1px 3px rgba(0,0,0,.15)}#autosave.bad{background:#fdecec;color:var(--red);border-color:var(--red)}
 #restored{background:#eef4fd;border:1px solid #9bb7e6;border-radius:6px;padding:8px 10px;margin:8px 0;font:14px Arial,sans-serif}
 @media print{#autosave{display:none!important}}
+body.is-ar .req-if-ar::after{content:" *";color:var(--red);font-weight:bold}body:not(.is-ar) .req-if-ar::after{content:" (* if AR)";color:var(--red);font-size:12px;font-weight:normal}
 .req::after,.req-ar::after{content:" *";color:var(--red);font-weight:bold}.req-ar::after{content:" * (if AR)";font-size:12px}
 .reqnote{font:13px Arial,sans-serif;color:#444;margin:4px 0 0}.reqnote b{color:var(--red)}
-@media print{.req::after,.req-ar::after{content:""}}
+@media print{.req::after,.req-ar::after,.req-if-ar::after{content:""!important}}
 #chk-sum.r{background:#fff;color:var(--red);border:1px solid var(--red)}
 #locked{background:#e9f5e9;border:2px solid var(--green);border-radius:6px;padding:8px 12px;margin:12px 0;font:14px Arial,sans-serif}
 body.lock .att button,body.lock .pad-row,body.lock [data-clear],body.lock [data-photo],body.lock #b-save,body.lock #b-print,body.lock #b-new,body.lock #chk-sum,body.lock #checks,body.lock .help{display:none!important}
@@ -120,38 +121,38 @@ body.lock label.o{cursor:default}
  <div class="l req">Date and time of visit</div><div><span class="dt"><input type="date" name="visit_date"><input type="time" name="visit_time"></span></div>
 </div>
 
-<h2>Part B – REG-30 Questionnaire</h2>
-<div class="grid">
- <div class="l">Place verified</div><div data-r="place" data-o="Principal|Additional"></div>
- <div class="l">Address matches RC / application</div><div data-r="addr_match" data-o="Yes|No"></div>
- <div class="l">Nature of possession</div><div data-r="possession" data-o="Rented|Leased|Shared|Consent"></div>
- <div class="l">Premises existing</div><div data-r="premises_exist" data-o="Yes|No"></div>
- <div class="l">Business activity carried on</div><div data-r="activity_on" data-o="Yes|No"></div>
- <div class="l">Name board displayed</div><div data-r="name_board" data-o="Yes|No"></div>
- <div class="l">Nature of activity observed</div><div><textarea name="activity" rows="1"></textarea></div>
- <div class="l">Books of account at premises</div><div data-r="books" data-o="Yes|No"></div>
- <div class="l">Floor no.</div><div><input type="text" name="floor" placeholder="e.g. Ground / 3rd"></div>
- <div class="l req">Covered (closed) area (sq m)</div><div><input type="text" name="area_covered" inputmode="decimal" maxlength="8" placeholder="sq m"></div>
- <div class="l">Open area (sq m)</div><div><input type="text" name="area_open" inputmode="decimal" maxlength="8" placeholder="sq m (0 if none)"></div>
- <div class="l">Total area (sq m)</div><div><input type="text" name="area_total" readonly tabindex="-1" placeholder="worked out"></div>
- <div class="l">Employees present (no.)</div><div><input type="text" name="employees" inputmode="numeric" maxlength="4"></div>
- <div class="l">Stock of goods, if any</div><div><input type="text" name="stock"></div>
-</div>
-
-<h2>Part C – Person Present (Proprietor / Partner / Director / AR)</h2>
+<h2>Part B – Person Present (Proprietor / Partner / Director / AR)</h2>
 <div class="grid">
  <div class="l req">Present as</div><div class="w" data-r="present_as" data-o="Proprietor|Partner|Director|Authorised Representative|None present"></div>
  <div class="l req">Name</div><div><input type="text" name="name"></div>
  <div class="l req">Father's name</div><div><input type="text" name="father"></div>
  <div class="l req">Mobile</div><div><input type="tel" name="mobile" maxlength="10" inputmode="numeric" placeholder="10 digits"></div>
  <div class="l">E-mail</div><div><input type="email" name="email" spellcheck="false"></div>
- <div class="l req">PAN</div><div><input type="text" name="pan" maxlength="10" autocapitalize="characters" spellcheck="false" placeholder="ABCDE1234F"></div>
- <div class="l req">Aadhaar no.</div><div><input type="text" name="aadhaar" maxlength="14" inputmode="numeric" placeholder="1234 5678 9012"></div>
+ <div class="l req-if-ar">PAN</div><div><input type="text" name="pan" maxlength="10" autocapitalize="characters" spellcheck="false" placeholder="ABCDE1234F"></div>
+ <div class="l req-if-ar">Aadhaar no.</div><div><input type="text" name="aadhaar" maxlength="14" inputmode="numeric" placeholder="1234 5678 9012"></div>
  <div class="l req">Residential address</div><div class="w"><textarea name="res_address" rows="2"></textarea></div>
  <div class="l">Matches details on portal</div><div data-r="portal_match" data-o="Yes|No"></div>
  <div class="l">ID verified with originals</div><div data-r="id_verified" data-o="Yes|No"></div>
  <div class="l">If AR: authorisation certificate submitted</div><div data-r="ar_auth" data-o="Yes|No"></div>
  <div class="l">Photo taken at premises</div><div data-r="photo_taken" data-o="Yes|No"></div>
+</div>
+
+<h2>Part C – Principal Place of Business (REG-30 Questionnaire)</h2>
+<div class="grid">
+ <div class="l">Place verified</div><div data-r="place" data-o="Principal|Additional"></div>
+ <div class="l">Address matches RC / application</div><div data-r="addr_match" data-o="Yes|No"></div>
+ <div class="l req">Nature of possession</div><div data-r="possession" data-o="Rented|Leased|Shared|Consent"></div>
+ <div class="l">Premises existing</div><div data-r="premises_exist" data-o="Yes|No"></div>
+ <div class="l">Business activity carried on</div><div data-r="activity_on" data-o="Yes|No"></div>
+ <div class="l">Name board displayed</div><div data-r="name_board" data-o="Yes|No"></div>
+ <div class="l">Nature of activity observed</div><div><textarea name="activity" rows="1"></textarea></div>
+ <div class="l">Books of account at premises</div><div data-r="books" data-o="Yes|No"></div>
+ <div class="l req">Floor no.</div><div><input type="text" name="floor" placeholder="e.g. Ground / 3rd"></div>
+ <div class="l req">Covered (closed) area (sq m)</div><div><input type="text" name="area_covered" inputmode="decimal" maxlength="8" placeholder="sq m"></div>
+ <div class="l">Open area (sq m)</div><div><input type="text" name="area_open" inputmode="decimal" maxlength="8" placeholder="sq m (0 if none)"></div>
+ <div class="l">Total area (sq m)</div><div><input type="text" name="area_total" readonly tabindex="-1" placeholder="worked out"></div>
+ <div class="l">Employees present (no.)</div><div><input type="text" name="employees" inputmode="numeric" maxlength="4"></div>
+ <div class="l">Stock of goods, if any</div><div><input type="text" name="stock"></div>
 </div>
 
 <h2>Part D – Documents Submitted</h2>
@@ -403,13 +404,14 @@ function kycAudit(v,o){
  if(v.coworking==='Yes'&&!v.aggregator)B('Aggregator (through whom the co-working space was taken) is empty.');
  if(v.coworking==='Yes'&&!v.cw_space)B('Name and address of the co-working space is empty.');
  /* Part B */
- for(const [k,l] of Object.entries(KA_RADIOS)){if(k==='constitution'||(!o.officer&&(k==='premises_status'||k==='recommendation')))continue;if(!v[k]&&!(k==='photo_taken'&&!person))W('"'+l+'" is not ticked.')}
+ for(const [k,l] of Object.entries(KA_RADIOS)){if(k==='constitution'||k==='possession'||(!o.officer&&(k==='premises_status'||k==='recommendation')))continue;if(!v[k]&&!(k==='photo_taken'&&!person))W('"'+l+'" is not ticked.')}
  if(v.premises_exist==='No'&&v.activity_on==='Yes')E('Premises not existing, but business activity is ticked as carried on.');
  if(o.officer&&v.premises_exist==='No'&&v.premises_status==='Existing and functional')E('Premises not existing, but Premises status says "Existing and functional".');
  if(o.officer&&v.premises_exist==='Yes'&&v.premises_status==='Non-existent')E('Premises existing, but Premises status says "Non-existent".');
  if(o.officer&&v.activity_on==='No'&&v.premises_status==='Existing and functional')W('No business activity found, but Premises status says "functional".');
  if(v.activity_on==='Yes'&&!v.activity)W('Nature of activity observed is empty.');
- if(!v.floor)W('Floor no. is empty.');
+ if(!v.floor)B('Floor no. is empty.');
+ if(!v.possession)B('Nature of possession is not ticked.');
  const ac=parseFloat(v.area_covered),ao=parseFloat(v.area_open);
  if(!v.area_covered)B('Covered (closed) area in sq m is empty.');else if(!(ac>0))B('Covered area should be a number more than 0 (sq m).');
  else{if(ac>100000)W('Covered area '+ac+' sq m looks too large: is it in sq ft? (1 sq m = 10.76 sq ft)');if(v.coworking==='Yes'&&ac>500)W('Covered area '+ac+' sq m is large for a seat / cabin in a co-working space: check the unit.');if(ac<1)W('Covered area under 1 sq m looks wrong.')}
@@ -423,10 +425,10 @@ function kycAudit(v,o){
   if(!v.father)B("Father's name is empty.");
   if(!mob)B('Mobile no. is empty.');else if(!/^[6-9]\d{9}$/.test(mob))B('Mobile "'+v.mobile+'" is not a valid 10-digit Indian mobile number.');else if(/^(\d)\1{9}$/.test(mob)||/^(0123456789|1234567890|9876543210)$/.test(mob))W('Mobile number looks like a dummy number.');
   if(v.email&&!/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(v.email))B('E-mail "'+v.email+'" is not a valid address.');
-  if(!pan)B('PAN of the person present is empty.');else if(!/^[A-Z]{5}\d{4}[A-Z]$/.test(pan))B('PAN "'+pan+'" is not in the PAN format (AAAAA9999A).');
+  if(!pan){if(ar)B('PAN of the Authorised Representative is empty.')}else if(!/^[A-Z]{5}\d{4}[A-Z]$/.test(pan))B('PAN "'+pan+'" is not in the PAN format (AAAAA9999A).');
   else{if(pan[3]!=='P')B('PAN '+pan+' is not of an individual (4th letter is "'+pan[3]+'", should be "P").');
    const last=String(v.name||'').trim().split(/\s+/).pop()||'';if(last.length>1&&pan[4]!==last[0].toUpperCase())W('5th letter of PAN ('+pan[4]+') does not match the surname "'+last+'". Check the name or PAN.')}
-  if(!aad)B('Aadhaar no. is empty.');else if(aad.length!==12)B('Aadhaar should have 12 digits ('+aad.length+' given).');else if(!kaAadhaarOK(aad))B('Aadhaar number fails the Aadhaar check digit: one digit is wrong.');
+  if(!aad){if(ar)B('Aadhaar no. of the Authorised Representative is empty.')}else if(aad.length!==12)B('Aadhaar should have 12 digits ('+aad.length+' given).');else if(!kaAadhaarOK(aad))B('Aadhaar number fails the Aadhaar check digit: one digit is wrong.');
   if(!v.res_address)B('Residential address is empty.');else if(!/\b[1-8]\d{5}\b/.test(v.res_address))W('Residential address has no 6-digit PIN code.');
   if(v.id_verified==='No')W('ID was not verified with the originals.');
   if(v.portal_match==='No')W('Details do not match the portal.');
@@ -500,7 +502,7 @@ function lock(justSaved){document.body.classList.add('lock');
  if(justSaved)toast('Saved and locked: '+fileName(v),6000)}
 async function share(){if(!LOCKED)return;const {name,blob}=buildFile();const f=new File([blob],name,{type:'text/html'});const v=LOCKED.vals||{};
  try{await navigator.share({files:[f],title:name,text:'KYC PV form – '+(v.legal_name||v.gstin||'')})}catch(e){if(e.name!=='AbortError')toast('Sharing did not work here: use Download saved file and attach it in WhatsApp.',6000)}}
-function docsWho(){const p=val('present_as');$('#docs-who').textContent=p&&p!=='None present'?'Submitted by '+(p==='Authorised Representative'?'the AR':'the '+p.toLowerCase()):'Submitted by the person present'}
+function docsWho(){document.body.classList.toggle('is-ar',val('present_as')==='Authorised Representative');const p=val('present_as');$('#docs-who').textContent=p&&p!=='None present'?'Submitted by '+(p==='Authorised Representative'?'the AR':'the '+p.toLowerCase()):'Submitted by the person present'}
 document.addEventListener('change',e=>{if(e.target.name==='present_as')docsWho()});document.addEventListener('click',e=>{if(e.target.name==='present_as')setTimeout(docsWho,0)});
 function grow(t){t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px'}
 function growAll(){$$('textarea').forEach(grow)}
