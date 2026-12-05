@@ -50,6 +50,10 @@ input.bad,textarea.bad{background:#fdecec!important;border-bottom:2px solid var(
 #cw-box{margin-bottom:6px}#cw-box .l{background:#e7f1fb}
 body.no-cw .cw{display:none!important}
 body.cw-pending #main,body.cw-pending #checks,body.cw-pending .bar,body.cw-pending #locked{display:none!important}
+[hidden]{display:none!important}
+.req::after,.req-ar::after{content:" *";color:var(--red);font-weight:bold}.req-ar::after{content:" * (if AR)";font-size:12px}
+.reqnote{font:13px Arial,sans-serif;color:#444;margin:4px 0 0}.reqnote b{color:var(--red)}
+@media print{.req::after,.req-ar::after{content:""}}
 #chk-sum.r{background:#fff;color:var(--red);border:1px solid var(--red)}
 #locked{background:#e9f5e9;border:2px solid var(--green);border-radius:6px;padding:8px 12px;margin:12px 0;font:14px Arial,sans-serif}
 body.lock .att button,body.lock .pad-row,body.lock [data-clear],body.lock [data-photo],body.lock #b-save,body.lock #b-print,body.lock #b-new,body.lock #chk-sum,body.lock #checks,body.lock .help{display:none!important}
@@ -93,21 +97,22 @@ body.lock label.o{cursor:default}
 <p class="help np">To be filled by the applicant (proprietor / partner / director, or the authorised representative). Fill all parts, attach the documents in Part D, sign with a finger on the screen (or a photo of the signature on paper), then press <b>Save filled form</b> at the end and share the saved file with the verifying officer. Works without internet; nothing is sent anywhere.</p>
 
 <div class="grid" id="cw-box">
- <div class="l">Is the premises in a co-working space?</div><div class="w" data-r="coworking" data-o="Yes|No"></div>
- <div class="l cw">Aggregator (through whom the space was taken)</div><div class="w cw"><input type="text" name="aggregator" list="agg-list" placeholder="e.g. Awfis / WeWork / Smartworks / myHQ"></div>
- <div class="l cw">Name and address of the co-working space</div><div class="w cw"><textarea name="cw_space" rows="1" placeholder="e.g. Awfis Unitech Cyber Park, Tower B, Sector 39, Gurugram"></textarea></div>
+ <div class="l req">Is the premises in a co-working space?</div><div class="w" data-r="coworking" data-o="Yes|No"></div>
+ <div class="l req cw">Aggregator (through whom the space was taken)</div><div class="w cw"><input type="text" name="aggregator" list="agg-list" placeholder="e.g. Awfis / WeWork / Smartworks / myHQ"></div>
+ <div class="l req cw">Name and address of the co-working space</div><div class="w cw"><textarea name="cw_space" rows="1" placeholder="e.g. Awfis Unitech Cyber Park, Tower B, Sector 39, Gurugram"></textarea></div>
 </div>
 <datalist id="agg-list"><option>Awfis</option><option>WeWork</option><option>Smartworks</option><option>Innov8</option><option>91springboard</option><option>Regus / IWG</option><option>myHQ</option><option>Instaspace</option><option>Cowrks</option><option>Spaces</option><option>IndiQube</option><option>Table Space</option><option>Direct from building owner</option></datalist>
+<p class="reqnote np">Fields marked <b>*</b> are mandatory: the form cannot be saved without them.</p>
 <p id="cw-wait" class="np" style="font:14px Arial,sans-serif;color:#0b3d91;margin:8px 0"></p>
 <div id="main">
 <h2>Part A – Firm<span class="cw"> and Aggregator</span></h2>
 <div class="grid">
  <div class="l">Ward No.</div><div><input type="text" name="ward" placeholder="e.g. Ward 07"></div>
- <div class="l">GSTIN / ARN</div><div><input type="text" name="gstin" maxlength="15" autocapitalize="characters" spellcheck="false" placeholder="06XXXXX0000X1Z0"></div>
- <div class="l">Legal name</div><div><textarea name="legal_name" rows="1"></textarea></div>
+ <div class="l req">GSTIN / ARN</div><div><input type="text" name="gstin" maxlength="15" autocapitalize="characters" spellcheck="false" placeholder="06XXXXX0000X1Z0"></div>
+ <div class="l req">Legal name</div><div><textarea name="legal_name" rows="1"></textarea></div>
  <div class="l">Trade name</div><div><input type="text" name="trade_name"></div>
  <div class="l">Constitution</div><div data-r="constitution" data-o="Proprietorship|Partnership|LLP|Company"></div>
- <div class="l">Date and time of visit</div><div><span class="dt"><input type="date" name="visit_date"><input type="time" name="visit_time"></span></div>
+ <div class="l req">Date and time of visit</div><div><span class="dt"><input type="date" name="visit_date"><input type="time" name="visit_time"></span></div>
 </div>
 
 <h2>Part B – REG-30 Questionnaire</h2>
@@ -121,7 +126,7 @@ body.lock label.o{cursor:default}
  <div class="l">Nature of activity observed</div><div><textarea name="activity" rows="1"></textarea></div>
  <div class="l">Books of account at premises</div><div data-r="books" data-o="Yes|No"></div>
  <div class="l">Floor no.</div><div><input type="text" name="floor" placeholder="e.g. Ground / 3rd"></div>
- <div class="l">Covered (closed) area (sq m)</div><div><input type="text" name="area_covered" inputmode="decimal" maxlength="8" placeholder="sq m"></div>
+ <div class="l req">Covered (closed) area (sq m)</div><div><input type="text" name="area_covered" inputmode="decimal" maxlength="8" placeholder="sq m"></div>
  <div class="l">Open area (sq m)</div><div><input type="text" name="area_open" inputmode="decimal" maxlength="8" placeholder="sq m (0 if none)"></div>
  <div class="l">Total area (sq m)</div><div><input type="text" name="area_total" readonly tabindex="-1" placeholder="worked out"></div>
  <div class="l">Employees present (no.)</div><div><input type="text" name="employees" inputmode="numeric" maxlength="4"></div>
@@ -130,14 +135,14 @@ body.lock label.o{cursor:default}
 
 <h2>Part C – Person Present (Proprietor / Partner / Director / AR)</h2>
 <div class="grid">
- <div class="l">Present as</div><div class="w" data-r="present_as" data-o="Proprietor|Partner|Director|Authorised Representative|None present"></div>
- <div class="l">Name</div><div><input type="text" name="name"></div>
- <div class="l">Father's name</div><div><input type="text" name="father"></div>
- <div class="l">Mobile</div><div><input type="tel" name="mobile" maxlength="10" inputmode="numeric" placeholder="10 digits"></div>
+ <div class="l req">Present as</div><div class="w" data-r="present_as" data-o="Proprietor|Partner|Director|Authorised Representative|None present"></div>
+ <div class="l req">Name</div><div><input type="text" name="name"></div>
+ <div class="l req">Father's name</div><div><input type="text" name="father"></div>
+ <div class="l req">Mobile</div><div><input type="tel" name="mobile" maxlength="10" inputmode="numeric" placeholder="10 digits"></div>
  <div class="l">E-mail</div><div><input type="email" name="email" spellcheck="false"></div>
- <div class="l">PAN</div><div><input type="text" name="pan" maxlength="10" autocapitalize="characters" spellcheck="false" placeholder="ABCDE1234F"></div>
- <div class="l">Aadhaar no.</div><div><input type="text" name="aadhaar" maxlength="14" inputmode="numeric" placeholder="1234 5678 9012"></div>
- <div class="l">Residential address</div><div class="w"><textarea name="res_address" rows="2"></textarea></div>
+ <div class="l req">PAN</div><div><input type="text" name="pan" maxlength="10" autocapitalize="characters" spellcheck="false" placeholder="ABCDE1234F"></div>
+ <div class="l req">Aadhaar no.</div><div><input type="text" name="aadhaar" maxlength="14" inputmode="numeric" placeholder="1234 5678 9012"></div>
+ <div class="l req">Residential address</div><div class="w"><textarea name="res_address" rows="2"></textarea></div>
  <div class="l">Matches details on portal</div><div data-r="portal_match" data-o="Yes|No"></div>
  <div class="l">ID verified with originals</div><div data-r="id_verified" data-o="Yes|No"></div>
  <div class="l">If AR: authorisation certificate submitted</div><div data-r="ar_auth" data-o="Yes|No"></div>
@@ -147,12 +152,12 @@ body.lock label.o{cursor:default}
 <h2>Part D – Documents Submitted</h2>
 <table class="docs">
  <tr><th>Document</th><th id="docs-who">Submitted by the person present</th><th>Attached</th></tr>
- <tr><td>Geo-tagged photo at seat</td><td data-r="doc_geo" data-o="Yes|No"></td><td><div class="att" data-slot="geo"></div></td></tr>
+ <tr><td class="req">Geo-tagged photo at seat</td><td data-r="doc_geo" data-o="Yes|No"></td><td><div class="att" data-slot="geo"></div></td></tr>
  <tr><td>Electricity bill (residence)</td><td data-r="doc_bill" data-o="Yes|No"></td><td><div class="att" data-slot="bill"></div></td></tr>
- <tr><td>Aadhaar (front and back)</td><td data-r="doc_aadhaar" data-o="Yes|No"></td><td><div class="att" data-slot="aadhaar"></div></td></tr>
- <tr><td>PAN card</td><td data-r="doc_pan" data-o="Yes|No"></td><td><div class="att" data-slot="pan"></div></td></tr>
- <tr class="np"><td>AR authorisation certificate</td><td style="font:13px Arial,sans-serif;color:#555">only if an AR was present</td><td><div class="att" data-slot="ar_auth"></div></td></tr>
- <tr class="np"><td>Other papers</td><td style="font:13px Arial,sans-serif;color:#555">agreement, NOC, etc.</td><td><div class="att" data-slot="other"></div></td></tr>
+ <tr><td class="req">Aadhaar (front and back)</td><td data-r="doc_aadhaar" data-o="Yes|No"></td><td><div class="att" data-slot="aadhaar"></div></td></tr>
+ <tr><td class="req">PAN card</td><td data-r="doc_pan" data-o="Yes|No"></td><td><div class="att" data-slot="pan"></div></td></tr>
+ <tr class="np"><td class="req-ar">AR authorisation certificate</td><td style="font:13px Arial,sans-serif;color:#555">required only if an AR is present</td><td><div class="att" data-slot="ar_auth"></div></td></tr>
+ <tr class="np"><td>Other papers <span style="font-weight:normal;font-size:13px;color:#555">(optional)</span></td><td style="font:13px Arial,sans-serif;color:#555">rent agreement, NOC, etc. — not required</td><td><div class="att" data-slot="other"></div></td></tr>
 </table>
 <p class="np" style="font:12px Arial,sans-serif;color:#555;margin:3px 0 0">Documents are of the proprietor / partner / director who is present. Only when none of them is present, they are of the Authorised Representative.</p>
 
@@ -388,7 +393,7 @@ function kycAudit(v,o){
   if(con==='Proprietorship'&&pan&&pan!==gp)E('Proprietorship: the GSTIN is on PAN '+gp+', but the PAN of the person present is '+pan+'.'+(pres==='Proprietor'?'':' (Fine only if the person present is not the proprietor.)'))}
  if(!v.legal_name)B('Legal name is empty.');
  if(!con)W('Constitution is not ticked.');
- if(!v.visit_dt)E('Date and time of visit is empty.');else{const d=kaVisit(v.visit_dt);if(d){if(d-now>15*60000)E('Date / time of visit is in the future.');else if(now-d>45*86400000)W('Visit date is more than 45 days old.')}}
+ if(!v.visit_dt)B('Date and time of visit is empty.');else{const d=kaVisit(v.visit_dt);if(d){if(d-now>15*60000)E('Date / time of visit is in the future.');else if(now-d>45*86400000)W('Visit date is more than 45 days old.')}}
  if(!v.coworking&&o.docs)B('Select whether the premises is in a co-working space (Yes / No).');
  if(v.coworking==='Yes'&&!v.aggregator)B('Aggregator (through whom the co-working space was taken) is empty.');
  if(v.coworking==='Yes'&&!v.cw_space)B('Name and address of the co-working space is empty.');
@@ -401,17 +406,16 @@ function kycAudit(v,o){
  if(v.activity_on==='Yes'&&!v.activity)W('Nature of activity observed is empty.');
  if(!v.floor)W('Floor no. is empty.');
  const ac=parseFloat(v.area_covered),ao=parseFloat(v.area_open);
- if(!v.area_covered)E('Covered (closed) area in sq m is empty.');else if(!(ac>0))E('Covered area should be a number more than 0 (sq m).');
+ if(!v.area_covered)B('Covered (closed) area in sq m is empty.');else if(!(ac>0))B('Covered area should be a number more than 0 (sq m).');
  else{if(ac>100000)W('Covered area '+ac+' sq m looks too large: is it in sq ft? (1 sq m = 10.76 sq ft)');if(v.coworking==='Yes'&&ac>500)W('Covered area '+ac+' sq m is large for a seat / cabin in a co-working space: check the unit.');if(ac<1)W('Covered area under 1 sq m looks wrong.')}
  if(v.area_open&&isNaN(ao))E('Open area should be a number (sq m).');
  if(v.employees&&!/^\d{1,4}$/.test(String(v.employees).trim()))W('Employees present should be a number.');
- if(v.possession==='Rented'&&o.docs&&!docs.other)W('Possession is rented: attach the '+(v.coworking==='Yes'?'co-working agreement / allotment letter':'rent agreement')+' under "Other papers".');
  /* Part C */
  if(!pres)B('"Present as" is not ticked.');
  if(person||!pres){
   if(pres&&con&&KA_ROLE[con]&&!ar&&!KA_ROLE[con].includes(pres))E('Constitution is '+con+' but the person present is ticked as '+pres+'.');
   if(!v.name)B('Name of the person present is empty.');else if(/[^A-Za-z .']/.test(v.name))E('Name should have letters only.');
-  if(!v.father)E("Father's name is empty.");
+  if(!v.father)B("Father's name is empty.");
   if(!mob)B('Mobile no. is empty.');else if(!/^[6-9]\d{9}$/.test(mob))B('Mobile "'+v.mobile+'" is not a valid 10-digit Indian mobile number.');else if(/^(\d)\1{9}$/.test(mob)||/^(0123456789|1234567890|9876543210)$/.test(mob))W('Mobile number looks like a dummy number.');
   if(v.email&&!/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(v.email))B('E-mail "'+v.email+'" is not a valid address.');
   if(!pan)B('PAN of the person present is empty.');else if(!/^[A-Z]{5}\d{4}[A-Z]$/.test(pan))B('PAN "'+pan+'" is not in the PAN format (AAAAA9999A).');

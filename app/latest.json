@@ -1,8 +1,8 @@
 {
- "register": "1.1.0",
+ "register": "1.1.1",
  "registerUrl": "https://deepakmalik320-pixel.github.io/kyc-pv-form/app/PV_Register.html",
- "sha256": "67a0c41f2b8bf8f32bb12933e7c9b73c6e547be9c90f88072c753ec839056abe",
+ "sha256": "da5d3ca1e56d1af32213907b35f4bf6a7bbe3578047f9d898ebbb170f2215db6",
  "app": "1.1.0",
  "setupUrl": "",
- "notes": "- Button click effect\n- Downloaded image names at most 75 characters\n- Several KYC forms at once: one entry per form\n- Read documents on/off switch"
+ "notes": "- KYC form: mandatory fields marked with *\n- Father's name, visit date and covered area are now required\n- Other papers are optional (no reminder)"
 }
