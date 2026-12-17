@@ -1,8 +1,8 @@
 {
- "register": "1.1.3",
+ "register": "1.2.0",
  "registerUrl": "https://deepakmalik320-pixel.github.io/kyc-pv-form/app/PV_Register.html",
- "sha256": "39cf1c48ded24481d15950fa98fdbb368025a98ec719ce2622cf3c60db0df17d",
- "app": "1.1.0",
- "setupUrl": "",
- "notes": "- KYC form: Person Present now comes before the place-of-business part\n- Nature of possession and floor no. required\n- PAN and Aadhaar numbers required only for an Authorised Representative\n- Form auto-saves on the phone"
+ "sha256": "108d9743d06aed49c8fb34add967eb78b1070b8628ff8479d9ff84c22675c078",
+ "app": "1.2.0",
+ "setupUrl": "https://deepakmalik320-pixel.github.io/kyc-pv-form/app/PV_Register_Update_1.2.0.exe",
+ "notes": "- Auto-save every 30 seconds\n- List page; clicking a firm opens its own page (Back / Previous / Next)\n- MIS page with Excel download\n- KYC form: Part D wording for the person present"
 }

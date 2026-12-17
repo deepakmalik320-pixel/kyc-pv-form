@@ -155,11 +155,11 @@ body.lock label.o{cursor:default}
  <div class="l">Stock of goods, if any</div><div><input type="text" name="stock"></div>
 </div>
 
-<h2>Part D – Documents Submitted</h2>
+<h2>Part D – Documents Submitted of the Person Present</h2>
 <table class="docs">
- <tr><th>Document</th><th id="docs-who">Submitted by the person present</th><th>Attached</th></tr>
+ <tr><th>Document</th><th id="docs-who">Submitted</th><th>Attached</th></tr>
  <tr><td class="req">Geo-tagged photo at seat</td><td data-r="doc_geo" data-o="Yes|No"></td><td><div class="att" data-slot="geo"></div></td></tr>
- <tr><td>Electricity bill (residence)</td><td data-r="doc_bill" data-o="Yes|No"></td><td><div class="att" data-slot="bill"></div></td></tr>
+ <tr><td>Electricity bill of residence of the person present</td><td data-r="doc_bill" data-o="Yes|No"></td><td><div class="att" data-slot="bill"></div></td></tr>
  <tr><td class="req">Aadhaar (front and back)</td><td data-r="doc_aadhaar" data-o="Yes|No"></td><td><div class="att" data-slot="aadhaar"></div></td></tr>
  <tr><td class="req">PAN card</td><td data-r="doc_pan" data-o="Yes|No"></td><td><div class="att" data-slot="pan"></div></td></tr>
  <tr class="np"><td class="req-ar">AR authorisation certificate</td><td style="font:13px Arial,sans-serif;color:#555">required only if an AR is present</td><td><div class="att" data-slot="ar_auth"></div></td></tr>
@@ -206,7 +206,7 @@ document.addEventListener('click',e=>{const l=e.target.closest('label.o');if(!l)
 
 /* documents */
 let DOCS=[];const SIG={};
-const SLOT_LABEL={geo:'Geo-tagged photo',bill:'Electricity bill',aadhaar:'Aadhaar',pan:'PAN card',ar_auth:'AR authorisation',other:'Other paper'};
+const SLOT_LABEL={geo:'Geo-tagged photo',bill:'Electricity bill of residence of the person present',aadhaar:'Aadhaar',pan:'PAN card',ar_auth:'AR authorisation',other:'Other paper'};
 function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('not a picture this browser can open'));i.src=src})}
 function readURL(b){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b)})}
 async function shrink(file){const url=URL.createObjectURL(file);try{const im=await loadImg(url);const big=Math.max(im.naturalWidth,im.naturalHeight);
@@ -439,7 +439,7 @@ function kycAudit(v,o){
  if(ar&&o.docs&&!docs.ar_auth)B('Person present is an AR, but no authorisation certificate is attached.');
  if(!ar&&v.ar_auth==='Yes')W('AR authorisation is ticked "Yes" but the person present is not an AR.');
  /* Part D */
- const DN={geo:'Geo-tagged photo',bill:'Electricity bill',aadhaar:'Aadhaar',pan:'PAN card'};
+ const DN={geo:'Geo-tagged photo',bill:'Electricity bill of residence of the person present',aadhaar:'Aadhaar',pan:'PAN card'};
  for(const d of Object.keys(DN)){const t=kaDocTick(v,d),n=docs[d]||0;
   if(t==='Yes'&&!n&&o.docs)E(DN[d]+' is ticked "Yes" but not attached.');
   if(t!=='Yes'&&n)W(DN[d]+' is attached but not ticked "Yes".');
@@ -502,7 +502,7 @@ function lock(justSaved){document.body.classList.add('lock');
  if(justSaved)toast('Saved and locked: '+fileName(v),6000)}
 async function share(){if(!LOCKED)return;const {name,blob}=buildFile();const f=new File([blob],name,{type:'text/html'});const v=LOCKED.vals||{};
  try{await navigator.share({files:[f],title:name,text:'KYC PV form – '+(v.legal_name||v.gstin||'')})}catch(e){if(e.name!=='AbortError')toast('Sharing did not work here: use Download saved file and attach it in WhatsApp.',6000)}}
-function docsWho(){document.body.classList.toggle('is-ar',val('present_as')==='Authorised Representative');const p=val('present_as');$('#docs-who').textContent=p&&p!=='None present'?'Submitted by '+(p==='Authorised Representative'?'the AR':'the '+p.toLowerCase()):'Submitted by the person present'}
+function docsWho(){document.body.classList.toggle('is-ar',val('present_as')==='Authorised Representative')}
 document.addEventListener('change',e=>{if(e.target.name==='present_as')docsWho()});document.addEventListener('click',e=>{if(e.target.name==='present_as')setTimeout(docsWho,0)});
 function grow(t){t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px'}
 function growAll(){$$('textarea').forEach(grow)}
