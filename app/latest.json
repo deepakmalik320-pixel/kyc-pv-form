@@ -1,8 +1,8 @@
 {
- "register": "1.2.0",
+ "register": "1.2.1",
  "registerUrl": "https://deepakmalik320-pixel.github.io/kyc-pv-form/app/PV_Register.html",
- "sha256": "108d9743d06aed49c8fb34add967eb78b1070b8628ff8479d9ff84c22675c078",
- "app": "1.2.0",
- "setupUrl": "https://deepakmalik320-pixel.github.io/kyc-pv-form/app/PV_Register_Update_1.2.0.exe",
- "notes": "- Auto-save every 30 seconds\n- List page; clicking a firm opens its own page (Back / Previous / Next)\n- MIS page with Excel download\n- KYC form: Part D wording for the person present"
+ "sha256": "0477443e5d324e6d458a724acdbdae96c836e7eed59d428d5685e313125328ae",
+ "app": "1.2.1",
+ "setupUrl": "https://deepakmalik320-pixel.github.io/kyc-pv-form/app/PV_Register_Update_1.2.1.exe",
+ "notes": "- Much faster with many firms and photos: only the opened firm's photos are loaded\n- Auto-save writes only what changed, without freezing the screen\n- No more full extra copy saved on every change"
 }

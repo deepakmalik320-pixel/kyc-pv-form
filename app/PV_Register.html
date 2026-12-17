@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8">
-<meta name="pv-version" content="1.2.0">
+<meta name="pv-version" content="1.2.1">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Physical Verification Register</title>
 <style>
@@ -565,7 +565,9 @@ const idb=(()=>{let p;function db(){return p||(p=new Promise((res,rej)=>{const r
  async function op(m,fn){const d=await db();return new Promise((res,rej)=>{const t=d.transaction('kv',m);const q=fn(t.objectStore('kv'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})}
  return{get:k=>op('readonly',s=>s.get(k)),set:(k,v)=>op('readwrite',s=>s.put(v,k)),del:k=>op('readwrite',s=>s.delete(k))}})();
 let draftTimer=null;
-function changed(){D.updated=Date.now();dirty=true;paintSave();clearTimeout(draftTimer);draftTimer=setTimeout(()=>{idb.set('draft:'+D.id,JSON.stringify(D)).catch(e=>toast('Could not keep a backup copy in the browser: '+e.message))},400)}
+const APPFILE=!!(window.pvApp&&window.pvApp.autosave);
+function regBytes(){let n=0;for(const f of D.firms)for(const x of f.files)n+=(x.data||'').length;return n}
+function changed(){D.updated=Date.now();dirty=true;paintSave();if(APPFILE||regBytes()>40e6)return;clearTimeout(draftTimer);draftTimer=setTimeout(()=>{idb.set('draft:'+D.id,JSON.stringify(D)).catch(e=>toast('Could not keep a backup copy in the browser: '+e.message))},3000)}
 function paintSave(){const s=$('#save-state');if(dirty){s.className='dirty';s.textContent='Changes not yet saved in the file'}else{s.className='clean';s.textContent='All changes saved in this file'}}
 
 /* ---------- saving the whole register into one HTML file ---------- */
@@ -574,8 +576,8 @@ function fileName(){const f=decodeURIComponent(location.pathname.split('/').pop(
 async function save(asNew){
  if(saving)return;saving=true;document.body.classList.add('busy');
  try{
-  const html=buildHTML();
-  if(window.pvApp){const r=asNew?await window.pvApp.saveAs(html,fileName()):await window.pvApp.save(html);
+  const html=window.pvApp?null:buildHTML();
+  if(window.pvApp){const r=asNew?await window.pvApp.saveAs(buildHTML(),fileName()):(window.pvApp.patchSave?await patchSave(true):await window.pvApp.save(buildHTML()));
    if(!r.ok){if(!r.canceled)alert('Not saved: '+r.error);return}
    toast((asNew?'Copy saved as ':'Saved to ')+r.name+(asNew?'':' (old version kept in Backups)'));
   }else if(window.showSaveFilePicker){
@@ -588,7 +590,7 @@ async function save(asNew){
    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download=fileName();document.body.appendChild(a);a.click();a.remove();
    toast('Downloaded '+fileName()+'. Replace your old copy with it.');
   }
-  dirty=false;paintSave();await idb.set('draft:'+D.id,JSON.stringify(D)).catch(()=>{});
+  dirty=false;paintSave();if(!APPFILE)await idb.set('draft:'+D.id,JSON.stringify(D)).catch(()=>{});else idb.del('draft:'+D.id).catch(()=>{});
  }catch(e){if(e&&e.name!=='AbortError')alert('Not saved: '+e.message)}
  finally{saving=false;document.body.classList.remove('busy')}
 }
@@ -1772,7 +1774,8 @@ function route(){
  document.body.classList.toggle('v-list',v==='list');document.body.classList.toggle('v-detail',v==='detail');document.body.classList.toggle('v-mis',v==='mis');
  $$('#firms section.firm.cur').forEach(s=>s.classList.remove('cur'));
  $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===v||(v==='detail'&&b.dataset.go==='list')));
- if(v==='detail'){const s=document.getElementById('f-'+id);if(s)s.classList.add('cur');paintDetailBar();window.scrollTo(0,0)}
+ if(v==='detail'){if(!document.getElementById('f-'+id))renderFirms();const s=document.getElementById('f-'+id);if(s)s.classList.add('cur');paintDetailBar();window.scrollTo(0,0)}
+ else if($('#firms').firstChild)$('#firms').innerHTML='';
  else if(v==='mis'){renderMIS();window.scrollTo(0,0)}
  else if(VIEW.lastId){const r=document.querySelector(`#idx tr[data-id="${VIEW.lastId}"]`);if(r){r.scrollIntoView({block:'center'});r.classList.add('flash');setTimeout(()=>r.classList.remove('flash'),1500)}}
  if(v==='detail')VIEW.lastId=id}
@@ -1800,7 +1803,9 @@ document.addEventListener('keydown',e=>{if(VIEW.v!=='detail'||editing||e.target.
  if(e.key==='ArrowLeft'&&!$('#db-prev').disabled)$('#db-prev').click();else if(e.key==='ArrowRight'&&!$('#db-next').disabled)$('#db-next').click();else if(e.key==='Escape')goList()});
 /* keep the pages right after anything is redrawn */
 const _renderAllV=renderAll;renderAll=function(){_renderAllV();if(VIEW.v==='detail'&&!fid(VIEW.id)){goList();return}route()};
-const _renderFirmV=renderFirm;renderFirm=function(id){_renderFirmV(id);if(VIEW.v==='detail'){const s=document.getElementById('f-'+VIEW.id);if(s)s.classList.add('cur');paintDetailBar()}};
+/* draw only the taxpayer being looked at (photos of other firms stay out of memory) */
+renderFirms=function(){const f=VIEW.v==='detail'?fid(VIEW.id):null;$('#firms').innerHTML=f?firmHTML(f,D.firms.indexOf(f)):'';if(f){const s=document.getElementById('f-'+f.id);if(s)s.classList.add('cur')}};
+const _renderFirmV=renderFirm;renderFirm=function(id){if(!document.getElementById('f-'+id)){renderIndex();renderCount();renderHead();filter();return}_renderFirmV(id);if(VIEW.v==='detail'){const s=document.getElementById('f-'+VIEW.id);if(s)s.classList.add('cur');paintDetailBar()}};
 const _firmHTMLV=firmHTML;firmHTML=function(f,i){return _firmHTMLV(f,i).replace('<a href="#top" class="top">↑ back to list</a>','<a href="#" class="top">← Back to list</a>')};
 
 /* =====================================================================
@@ -1907,16 +1912,19 @@ function zipStore(files){const parts=[],cen=[];let off=0;const enc=new TextEncod
    a copy is always kept in the browser too.
    ===================================================================== */
 const AUTO={every:30000,last:null,note:''};
+let lastInput=0;['keydown','pointerdown','input'].forEach(t=>document.addEventListener(t,()=>{lastInput=Date.now()},true));
 async function autoSave(){
  if(!dirty||saving)return;
+ if(Date.now()-lastInput<4000){setTimeout(autoSave,4000);return}
  if(editing){const f=fid(editing);if(f)readEdits(f)}
  saving=true;
- try{const html=buildHTML();
-  if(window.pvApp){if(!window.pvApp.autosave){AUTO.note='old';return}const r=await window.pvApp.autosave(html);if(!r.ok)throw new Error(r.error||'not written')}
+ try{
+  if(window.pvApp&&window.pvApp.patchSave){const r=await patchSave(false);if(!r.ok)throw new Error(r.error||'not written')}
+  else if(window.pvApp){if(!window.pvApp.autosave){AUTO.note='old';return}const r=await window.pvApp.autosave(buildHTML());if(!r.ok)throw new Error(r.error||'not written')}
   else if(window.showSaveFilePicker){const h=await idb.get('handle:'+D.id).catch(()=>null);if(!h||(await h.queryPermission({mode:'readwrite'}))!=='granted'){AUTO.note='browser';return}
-   const w=await h.createWritable();await w.write(new Blob([html],{type:'text/html'}));await w.close()}
+   const w=await h.createWritable();await w.write(new Blob([buildHTML()],{type:'text/html'}));await w.close()}
   else{AUTO.note='browser';return}
-  dirty=false;AUTO.last=new Date();AUTO.note='';await idb.set('draft:'+D.id,JSON.stringify(D)).catch(()=>{})}
+  dirty=false;AUTO.last=new Date();AUTO.note='';if(!window.pvApp&&regBytes()<=40e6)await idb.set('draft:'+D.id,JSON.stringify(D)).catch(()=>{})}
  catch(e){AUTO.note='fail:'+e.message}
  finally{saving=false;paintSave()}}
 const _paintSaveA=paintSave;paintSave=function(){_paintSaveA();const s=$('#save-state');if(!s)return;const t=d=>d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
@@ -1929,10 +1937,28 @@ const _saveA=save;save=async function(asNew){await _saveA(asNew);if(!dirty&&!asN
 setInterval(autoSave,AUTO.every);
 window.addEventListener('beforeunload',()=>{if(dirty&&window.pvApp&&window.pvApp.autosave){/* last chance: the app asks before closing anyway */}});
 
+/* ---------- fast saving in the app: only firms that changed go to the app ----------
+   The app keeps the last written text of every firm and puts the file together itself,
+   so the page does not freeze while a big register (with all photos) is saved. */
+const FJ=new WeakMap();let PS={tpl:false,sent:new Map()};
+function firmSig(f){let h=f.files.length+'|';for(const x of f.files){const d=x.data||'';h+=d.length+':'+d.slice(-48)+(x.cap||'')+(x.name||'')+'|'}
+ return JSON.stringify(Object.assign({},f,{files:null}))+h}
+function firmJSON(f){const sig=firmSig(f);const c=FJ.get(f);if(c&&c.sig===sig)return c;const j={sig,json:JSON.stringify(f).replace(/</g,'\\u003c'),v:(c?c.v+1:1)};FJ.set(f,j);return j}
+async function patchSave(manual){
+ const head=JSON.stringify(Object.assign({},D,{firms:'@@FIRMS@@'})).replace(/</g,'\\u003c');
+ const order=[],changed={};
+ for(const f of D.firms){const j=firmJSON(f);order.push(f.id);if(PS.sent.get(f.id)!==j.json)changed[f.id]=j.json}
+ let r=await window.pvApp.patchSave({tpl:PS.tpl?null:TEMPLATE,placeholder:PLACEHOLDER,head,order,changed},!!manual);
+ if(r&&r.need){/* the app lost its copy (restart): send everything once */
+  PS.tpl=false;PS.sent.clear();const all={};for(const f of D.firms)all[f.id]=firmJSON(f).json;
+  r=await window.pvApp.patchSave({tpl:TEMPLATE,placeholder:PLACEHOLDER,head,order,changed:all,reset:true},!!manual)}
+ if(r&&r.ok){PS.tpl=true;for(const id of order)PS.sent.set(id,firmJSON(fid(id)).json);for(const k of [...PS.sent.keys()])if(!order.includes(k))PS.sent.delete(k)}
+ return r||{ok:false}}
+
 /* ---------- start ---------- */
 (async()=>{
  renderAll();
- try{const dr=await idb.get('draft:'+D.id);if(dr){const d=JSON.parse(dr);if(d.updated>D.updated){D=d;dirty=true;renderAll();const bn=$('#banner');bn.innerHTML='Restored changes made on '+esc(new Date(d.updated).toLocaleString('en-GB'))+' that were not saved in this file. Click <b>Save register</b> to keep them in the file.';bn.style.display='block'}}}catch(e){}
+ try{const dr=APPFILE?(idb.del('draft:'+D.id).catch(()=>{}),null):await idb.get('draft:'+D.id);if(dr){const d=JSON.parse(dr);if(d.updated>D.updated){D=d;dirty=true;renderAll();const bn=$('#banner');bn.innerHTML='Restored changes made on '+esc(new Date(d.updated).toLocaleString('en-GB'))+' that were not saved in this file. Click <b>Save register</b> to keep them in the file.';bn.style.display='block'}}}catch(e){}
  // one-time: bring over ticks made in the older register (same browser)
  if(D.legacyKey&&!D.legacyMerged){let st={};try{st=JSON.parse(localStorage.getItem(D.legacyKey)||'{}')}catch(e){}
   let n=0;D.firms.forEach(f=>{if(f.legacyId&&st[f.legacyId]&&(!f.uploaded||/^on or before/.test(f.uploaded))){f.uploaded=st[f.legacyId];n++}});
